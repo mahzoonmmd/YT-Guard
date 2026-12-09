@@ -1,6 +1,7 @@
 """Deterministic channel statistics (no AI): per-video performance, title patterns, cadence, monetization checklist."""
 from __future__ import annotations
 
+import math
 import re
 import statistics as st
 import time
@@ -157,12 +158,14 @@ def parse_manual_list(text: str) -> list[dict]:
         for p in parts[1:]:
             p2 = p.replace(",", "").replace("٬", "")
             try:
-                nums.append(float(p2))
+                value = float(p2)
+                nums.append(value if math.isfinite(value) else None)
             except ValueError:
                 nums.append(None)
         views = int(nums[0]) if nums and nums[0] is not None else 0
         dur = int(nums[1]) if len(nums) > 1 and nums[1] is not None else 0
-        days = nums[2] if len(nums) > 2 and nums[2] is not None else None
+        days = nums[2] if len(nums) > 2 else None
+        published = now - days * 86400 if days is not None else 0
         out.append({"id": f"m{len(out)+1}", "title": parts[0], "views": views, "likes": None, "comments": None, "duration": dur,
-                    "published": (now - days * 86400) if days is not None else 0, "thumb_url": "", "tags": [], "desc": "", "lang": ""})
+                    "published": published if math.isfinite(published) else 0, "thumb_url": "", "tags": [], "desc": "", "lang": ""})
     return out
